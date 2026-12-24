@@ -165,6 +165,7 @@ npm run dev
 - **Prisma v6** (not v7) used because v7 requires adapter-based initialization incompatible with current setup
 - **firebase-admin.ts** uses a Proxy pattern for lazy initialization so the app builds even with placeholder env vars
 - **PostgreSQL** via Supabase (pooled + direct connections). Migrations were baselined to `0_init` from the live schema; use `prisma migrate dev --name <change>` locally and `prisma migrate deploy` in production. The production DB must have `0_init` marked applied once: `npx prisma migrate resolve --applied 0_init`
+- **Row-Level Security** is on for every public table with no policies, so Supabase's anon/PostgREST API can't read or write anything; Prisma's role bypasses RLS. A migration that creates a table must also `ALTER TABLE "X" ENABLE ROW LEVEL SECURITY` (`tests/migrations-rls.test.ts` fails otherwise)
 - All API routes use `getAuthUser()` from `src/lib/auth.ts` for consistent auth checking; parent→child access goes through `getLinkedChild()`, admin routes through `requireAdmin()` (ADMIN_EMAILS)
 - Route segments `parent/`, `child/`, `admin/`, `settings/` have layouts that render the `AppShell` and a `RoleGuard`, so pages don't need their own redirect effects
 - Shared Gemini question generation (prompt, validation, retry) lives in `src/lib/question-generation.ts`; per-user daily quotas in `src/lib/ai-quota.ts`
@@ -217,7 +218,7 @@ npm run dev
 1. Deploy to Vercel: `npx vercel` and add all env vars in dashboard
 2. Optional: replace Firebase Auth with Supabase Auth if using Supabase DB
 3. Add rate limiting to AI generation endpoint
-4. Add row-level security if using Supabase
+4. ~~Add row-level security~~ (done: RLS on every table, see Key Design Decisions)
 
 <!-- BEGIN:nextjs-agent-rules -->
 
