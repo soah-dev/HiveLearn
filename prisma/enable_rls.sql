@@ -2,6 +2,8 @@
 -- Data access is exclusively via Prisma (privileged role bypasses RLS),
 -- so enabling RLS with no policies = default-deny for the anon/PostgREST API
 -- without affecting the app. Fixes Supabase advisor: rls_disabled_in_public.
+-- Migration 20261224120000_enable_rls_on_all_tables now does the same, so a
+-- database built with `prisma migrate deploy` needs no manual run of this.
 do $$
 declare t text;
 begin
